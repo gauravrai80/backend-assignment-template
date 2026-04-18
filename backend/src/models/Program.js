@@ -45,6 +45,7 @@ const programSchema = new mongoose.Schema(
     intakes: {
       type: [String],
       default: [],
+      index: true,
     },
     durationMonths: Number,
     minimumIelts: {
@@ -70,6 +71,19 @@ programSchema.index({
   degreeLevel: 1,
   field: 1,
   tuitionFeeUsd: 1,
+});
+
+programSchema.index({
+  country: 1,
+  field: 1,
+  intakes: 1,
+  tuitionFeeUsd: 1,
+});
+
+programSchema.index({
+  university: 1,
+  field: 1,
+  intakes: 1,
 });
 
 module.exports = mongoose.model("Program", programSchema);

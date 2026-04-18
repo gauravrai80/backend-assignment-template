@@ -1,102 +1,206 @@
-﻿# Waygood Study Abroad Candidate Evaluation Starter
+# Waygood Study Abroad Backend Assignment
 
-This repository is a starter assignment for backend-focused MERN candidates interviewing with Waygood.
+This repository is a completed backend-focused submission for the Waygood MERN Stack Backend Developer Intern assignment.
 
-Waygood's public website positions the business around helping students discover universities, compare options, plan budgets, and navigate their study-abroad journey with AI-assisted tools and partner networks. This starter mirrors that business context by focusing on student discovery, recommendation, and application tracking.
+The backend includes:
 
-## Business Scenario
+- JWT authentication with hashed passwords
+- university and program discovery APIs with filtering, sorting, and pagination
+- MongoDB aggregation-based recommendations
+- application workflow management with duplicate prevention and status history
+- Redis-backed caching with in-memory fallback
+- Jest and Supertest coverage for critical API flows
 
-You are joining the engineering team working on a study-abroad platform for students and counselors.
+## Assignment Coverage
 
-The product already has:
+### 1. Authentication and Security
 
-- a basic university and program catalog
-- seeded sample data for students, universities, programs, and applications
-- a minimal React dashboard shell
-- starter backend architecture with Express, Mongoose, controllers, services, and middleware
+Implemented APIs:
 
-The product is still missing critical engineering work needed for a real candidate-ready release.
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `GET /api/auth/me`
 
-## Your Assignment
+Security details:
 
-Build on top of this starter and complete the platform features below.
+- passwords are hashed with `bcryptjs`
+- JWT bearer authentication protects private routes
+- `JWT_SECRET` is required outside the test environment
+- role-aware access is supported for `student` and `counselor`
 
-### Required Tasks
+Main files:
 
-1. Implement secure authentication
+- `backend/src/controllers/authController.js`
+- `backend/src/middleware/authMiddleware.js`
+- `backend/src/models/Student.js`
 
-- Complete `POST /api/auth/register`
-- Complete `POST /api/auth/login`
-- Add a protected `GET /api/auth/me`
-- Use JWT-based authentication
-- Store passwords securely using hashing
-- Support roles for `student` and `counselor`
+### 2. University and Program Discovery
 
-2. Complete advanced university and program discovery
+Implemented APIs:
 
-- Extend `GET /api/universities` and `GET /api/programs`
-- Add filtering by country, intake, degree level, budget, scholarship availability, and search term
-- Add pagination metadata and sorting options
-- Make the response format consistent and frontend-friendly
+- `GET /api/universities`
+- `GET /api/universities/popular`
+- `GET /api/programs`
 
-3. Build a recommendation engine using MongoDB aggregation
+Supported capabilities:
 
-- Improve `GET /api/recommendations/:studentId`
-- Use MongoDB aggregation to recommend relevant programs for a student
-- Consider preferred countries, budget, field of interest, intake, and IELTS score
-- Return top matches with a short explanation of why each result matched
+- filtering by `country`, `field`, `intake`, `degreeLevel`, `partnerType`
+- search with `q`
+- pagination with `page` and `limit`
+- sorting with `sort=ranking|tuition` and `order=asc|desc`
 
-4. Implement the application workflow
+Example response shape:
 
-- Complete `POST /api/applications`
-- Complete `PATCH /api/applications/:id/status`
-- Prevent duplicate applications for the same student, program, and intake
-- Enforce valid status transitions
-- Record a timeline/history entry when status changes
+```json
+{
+  "success": true,
+  "count": 8,
+  "page": 1,
+  "data": []
+}
+```
 
-5. Add caching and performance improvements
+Main files:
 
-- Cache `GET /api/universities/popular` and/or dashboard summary responses
-- You may use Redis or improve the provided in-memory cache
-- Add or document MongoDB indexes that improve the most important queries
-- Keep performance tradeoffs clear in code comments or README notes
+- `backend/src/controllers/programController.js`
+- `backend/src/controllers/universityController.js`
 
-6. Add testing and developer documentation
+### 3. Recommendation Engine
 
-- Add tests for at least 2 important API flows
-- Include at least 1 edge-case test
-- Update this README with any assumptions, setup steps, and architecture notes needed to review your submission
+Implemented API:
 
-### Bonus Tasks
+- `GET /api/recommendations/:studentId`
 
-- Integrate an AI endpoint for study-plan suggestions, SOP helper prompts, or shortlist summaries
-- Dockerize the backend and database setup
-- Improve the React dashboard to consume your new APIs cleanly
-- Add rate limiting, request logging, or role-based access improvements
+The recommendation engine uses MongoDB aggregation and scores programs using:
 
-## What We Will Evaluate
+- preferred country
+- budget
+- field of study
+- intake
+- IELTS score
 
-- Backend architecture and code organization
-- API design, validation, and error handling
-- MongoDB query quality, aggregation usage, and indexing awareness
-- Performance thinking, including caching and response design
-- Code readability, maintainability, and naming
-- Testing depth and practical engineering judgment
-- How well your solution reflects a real study-abroad product workflow
+The response includes recommendation records, match scores, and human-readable reasons.
 
-## Suggested Timebox
+Main files:
 
-A strong submission can usually be completed in 6-8 focused hours. We care more about thoughtful engineering tradeoffs than feature volume.
+- `backend/src/controllers/recommendationController.js`
+- `backend/src/services/recommendationService.js`
 
-## Suggested Submission Expectations
+### 4. Application Workflow
 
-- Keep the solution realistic and production-minded
-- Favor clean, explainable code over unnecessary complexity
-- If you make assumptions, document them
-- If you skip a bonus feature, that is okay
-- Share your repository, setup instructions, and any sample credentials or environment notes needed to review
+Implemented APIs:
 
-## Starter Project Structure
+- `GET /api/applications`
+- `POST /api/applications`
+- `PATCH /api/applications/:id/status`
+- `GET /api/applications/:id/history`
+
+Workflow rules:
+
+- duplicate applications are blocked for the same `student + program`
+- valid transitions are enforced
+- each status update is appended to `statusHistory`
+
+Supported lifecycle:
+
+- `applied -> reviewed -> accepted`
+- `applied -> reviewed -> rejected`
+
+Main files:
+
+- `backend/src/controllers/applicationController.js`
+- `backend/src/models/Application.js`
+
+### 5. Performance and Optimization
+
+Implemented optimizations:
+
+- optional Redis cache layer
+- in-memory cache fallback for local evaluation
+- caching for high-read endpoints
+- aggregation pipelines for ranked/filterable list endpoints
+- query-oriented MongoDB indexes
+
+Cached routes:
+
+- `GET /api/universities`
+- `GET /api/universities/popular`
+- `GET /api/programs`
+- `GET /api/dashboard/overview`
+
+Indexing strategy:
+
+- `Program`
+  - `country + degreeLevel + field + tuitionFeeUsd`
+  - `country + field + intakes + tuitionFeeUsd`
+  - `university + field + intakes`
+- `University`
+  - text index on `name`, `country`, `city`
+  - `country + partnerType + qsRanking`
+  - `country + popularScore + qsRanking`
+- `Application`
+  - unique index on `student + program`
+  - `student + status + createdAt`
+  - `destinationCountry + status`
+
+Main files:
+
+- `backend/src/services/cacheService.js`
+- `backend/src/models/Program.js`
+- `backend/src/models/University.js`
+- `backend/src/models/Application.js`
+
+### 6. Testing
+
+Implemented with Jest and Supertest:
+
+- authentication flow tests
+- application workflow tests
+- discovery API tests
+- recommendation API tests
+- dashboard API tests
+
+Covered scenarios include:
+
+- duplicate registration
+- invalid login
+- missing auth token
+- duplicate application prevention
+- invalid application status transitions
+- recommendation authorization checks
+- dashboard cache hit and miss behavior
+- discovery validation and cached responses
+
+Test files:
+
+- `backend/tests/auth.test.js`
+- `backend/tests/application.test.js`
+- `backend/tests/discovery.test.js`
+- `backend/tests/recommendation.test.js`
+- `backend/tests/dashboard.test.js`
+
+## API Summary
+
+### Public
+
+- `GET /api/health`
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `GET /api/universities`
+- `GET /api/universities/popular`
+- `GET /api/programs`
+
+### Protected
+
+- `GET /api/auth/me`
+- `GET /api/recommendations/:studentId`
+- `GET /api/applications`
+- `POST /api/applications`
+- `PATCH /api/applications/:id/status`
+- `GET /api/applications/:id/history`
+- `GET /api/dashboard/overview`
+
+## Project Structure
 
 ```text
 .
@@ -111,24 +215,44 @@ A strong submission can usually be completed in 6-8 focused hours. We care more 
 |   |   |-- scripts
 |   |   |-- services
 |   |   `-- utils
+|   `-- tests
 |-- frontend
 |   `-- src
 `-- docs
 ```
 
-## Getting Started
+## Setup
 
-### 1. Backend setup
+### Backend
 
 ```bash
 cd backend
 npm install
-copy .env.example .env
+cp .env.example .env
+```
+
+On Windows PowerShell, use:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Then set a real JWT secret in `.env`:
+
+```env
+JWT_SECRET=replace-with-a-long-random-secret
+```
+
+Start MongoDB, then run:
+
+```bash
 npm run seed
 npm run dev
 ```
 
-### 2. Frontend setup
+The API starts on `http://localhost:4000` by default.
+
+### Frontend
 
 ```bash
 cd frontend
@@ -136,43 +260,58 @@ npm install
 npm run dev
 ```
 
-On macOS or Linux, use `cp .env.example .env` instead of `copy`.
+## Running Tests
+
+From the backend directory:
+
+```bash
+npm test
+```
 
 ## Environment Variables
 
-See `backend/.env.example`.
+Defined in `backend/.env.example`:
 
-## Seeded Data Included
+- `PORT`
+- `MONGODB_URI`
+- `JWT_SECRET`
+- `JWT_EXPIRES_IN`
+- `CACHE_TTL_SECONDS`
+- `REDIS_URL`
+- `OPENAI_API_KEY`
+
+Notes:
+
+- `JWT_SECRET` is required for non-test runs
+- `REDIS_URL` is optional
+- if Redis is unavailable, the app falls back to in-memory caching
+
+## Seed Data
 
 The seed script creates sample:
 
-- students with profile preferences
-- universities across key study-abroad destinations
-- programs with tuition, intake, and IELTS requirements
-- applications with mixed statuses
+- students
+- universities
+- programs
+- applications
 
-## Sample Seed Credentials
-
-After running the seed script, you can use:
+Sample credentials after seeding:
 
 - `aarav@example.com` / `Candidate123!`
 - `sara@example.com` / `Candidate123!`
 - `counselor@example.com` / `Candidate123!`
 
-## Notes For Candidates
+## Assumptions
 
-- Some routes are intentionally incomplete
-- Some services are intentionally simple and should be improved
-- The codebase is structured to show expected engineering direction, not to be finished
-- You can refactor any part of the starter if your approach is better
+- application duplicate prevention is enforced at the `student + program` level
+- application states are limited to `applied`, `reviewed`, `accepted`, and `rejected`
+- recommendation scoring is rule-based and explainable rather than ML-based
+- Redis is optional to keep local evaluation simple
+- tests mock persistence and service layers instead of requiring a live MongoDB instance
 
-## Candidate-Friendly Deliverables
+## Architecture Notes
 
-Along with this README, a Word assignment brief is available at:
-
-- `docs/Waygood_Candidate_Assignment.docx`
-
-## Reference Context Used For This Assignment Design
-
-- Waygood website: student discovery, AI tools, calculators, and partner-university positioning
-- Job description: backend APIs, MongoDB aggregation, performance optimization, caching, and AI integration
+- controller code stays thin and pushes heavier matching logic into services where needed
+- aggregation is used where sorting and filtering depend on related collection data
+- caching is applied to read-heavy endpoints instead of mutation routes
+- Mongoose schema indexes are added for the query patterns used by discovery, dashboard, and workflow APIs

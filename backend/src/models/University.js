@@ -21,7 +21,10 @@ const universitySchema = new mongoose.Schema(
       enum: ["direct", "recruitment-partner", "institution-partner"],
       default: "direct",
     },
-    qsRanking: Number,
+    qsRanking: {
+      type: Number,
+      index: true,
+    },
     scholarshipAvailable: {
       type: Boolean,
       default: false,
@@ -40,5 +43,7 @@ const universitySchema = new mongoose.Schema(
 );
 
 universitySchema.index({ name: "text", country: "text", city: "text" });
+universitySchema.index({ country: 1, partnerType: 1, qsRanking: 1 });
+universitySchema.index({ country: 1, popularScore: -1, qsRanking: 1 });
 
 module.exports = mongoose.model("University", universitySchema);

@@ -224,14 +224,10 @@ const applications = [
     studentEmail: "aarav@example.com",
     programTitle: "Master of Applied Computing",
     intake: "September",
-    status: "submitted",
-    timeline: [
+    status: "applied",
+    statusHistory: [
       {
-        status: "draft",
-        note: "Profile imported from legacy CRM.",
-      },
-      {
-        status: "submitted",
+        status: "applied",
         note: "Student submitted the application with SOP.",
       },
     ],
@@ -240,18 +236,14 @@ const applications = [
     studentEmail: "sara@example.com",
     programTitle: "MSc International Business",
     intake: "January",
-    status: "under-review",
-    timeline: [
+    status: "reviewed",
+    statusHistory: [
       {
-        status: "draft",
-        note: "Student profile created by counselor.",
-      },
-      {
-        status: "submitted",
+        status: "applied",
         note: "Application package uploaded.",
       },
       {
-        status: "under-review",
+        status: "reviewed",
         note: "University requested academic review.",
       },
     ],

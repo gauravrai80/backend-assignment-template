@@ -14,11 +14,13 @@ const studentSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
+      match: [/^\S+@\S+\.\S+$/, "Please provide a valid email address."],
     },
     password: {
       type: String,
       required: true,
       minlength: 8,
+      select: false,
     },
     role: {
       type: String,

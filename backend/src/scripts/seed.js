@@ -53,7 +53,7 @@ async function seed() {
       destinationCountry: program.country,
       intake: application.intake,
       status: application.status,
-      timeline: application.timeline,
+      statusHistory: application.statusHistory,
     };
   });
 

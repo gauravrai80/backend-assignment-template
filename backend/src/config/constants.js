@@ -1,20 +1,9 @@
-﻿const applicationStatuses = [
-  "draft",
-  "submitted",
-  "under-review",
-  "offer-received",
-  "visa-processing",
-  "enrolled",
-  "rejected",
-];
+const applicationStatuses = ["applied", "reviewed", "accepted", "rejected"];
 
 const validStatusTransitions = {
-  draft: ["submitted"],
-  submitted: ["under-review", "rejected"],
-  "under-review": ["offer-received", "rejected"],
-  "offer-received": ["visa-processing", "rejected"],
-  "visa-processing": ["enrolled", "rejected"],
-  enrolled: [],
+  applied: ["reviewed"],
+  reviewed: ["accepted", "rejected"],
+  accepted: [],
   rejected: [],
 };
 
